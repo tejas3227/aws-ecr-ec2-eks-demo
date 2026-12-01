@@ -8,3 +8,4 @@ EXPOSE 80
 
 # Nginx runs in foreground
 CMD ["nginx", "-g", "daemon off;"]
+
