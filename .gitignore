@@ -1,0 +1,23 @@
+# Python
+__pycache__/
+*.py[cod]
+venv/
+.venv/
+
+# Environment and secrets
+.env
+.env.*
+secrets/
+*.secret
+secrets.local.yaml
+
+# Git and editor
+.git/
+.vscode/
+.idea/
+
+# Logs
+*.log
+
+# Local files
+.DS_Store

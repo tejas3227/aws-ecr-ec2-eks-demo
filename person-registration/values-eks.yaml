@@ -1,0 +1,25 @@
+# AWS EKS configuration
+
+app:
+  replicaCount: 2
+
+  image:
+    repository: AWS_ACCOUNT_ID.dkr.ecr.ap-south-1.amazonaws.com/person-registration-app
+    tag: "REPLACE_WITH_GIT_SHA"
+    pullPolicy: IfNotPresent
+
+  service:
+    type: ClusterIP
+    port: 80
+    targetPort: 8000
+
+mariadb:
+  persistence:
+    enabled: true
+    size: 2Gi
+    accessModes:
+      - ReadWriteOnce
+    storageClassName: gp3
+
+ingress:
+  enabled: false
