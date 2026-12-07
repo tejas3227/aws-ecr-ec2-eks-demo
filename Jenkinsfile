@@ -47,6 +47,17 @@ PY
                 '''
             }
         }
+
+        stage('Docker Access Check') {
+            steps {
+                sh '''
+                    echo "Checking Docker access..."
+                    whoami
+                    docker version
+                    docker ps
+                '''
+            }
+        }
     }
 
     post {
