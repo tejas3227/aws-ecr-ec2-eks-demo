@@ -12,6 +12,7 @@ pipeline {
 
     stages {
 
+        // Stage 1: Checkout source code from GitHub
         stage('Checkout') {
             steps {
                 checkout scm
@@ -24,6 +25,7 @@ pipeline {
             }
         }
 
+        // Stage 2: Validate Python syntax
         stage('Python Syntax Validation') {
             steps {
                 sh '''
@@ -42,6 +44,7 @@ PY
             }
         }
 
+        // Stage 3: Validate Helm chart
         stage('Helm Lint') {
             steps {
                 sh '''
@@ -53,6 +56,7 @@ PY
             }
         }
 
+        // Stage 4: Verify Docker access
         stage('Docker Access Check') {
             steps {
                 sh '''
@@ -66,6 +70,7 @@ PY
             }
         }
 
+        // Stage 5: Build Docker image
         stage('Docker Build') {
             steps {
                 sh '''
@@ -97,15 +102,57 @@ PY
                                  fingerprint: true
             }
         }
+
+        // Stage 6: Authenticate with ECR and push image
+        stage('ECR Login and Push') {
+            steps {
+                sh '''
+                    set -eu
+
+                    AWS_REGION="ap-south-1"
+
+                    AWS_ACCOUNT_ID=$(aws sts get-caller-identity \
+                        --query Account --output text)
+
+                    ECR_REGISTRY="${AWS_ACCOUNT_ID}.dkr.ecr.${AWS_REGION}.amazonaws.com"
+                    ECR_REPOSITORY="person-registration-app"
+
+                    IMAGE_URI=$(cat image-uri.txt)
+                    IMAGE_TAG="${IMAGE_URI##*:}"
+
+                    echo "Authenticating with AWS ECR..."
+
+                    aws ecr get-login-password --region "$AWS_REGION" \
+                        | docker login \
+                            --username AWS \
+                            --password-stdin "$ECR_REGISTRY"
+
+                    echo "Pushing Docker image to ECR..."
+
+                    docker push "$IMAGE_URI"
+
+                    echo "Verifying image in ECR..."
+
+                    aws ecr describe-images \
+                        --region "$AWS_REGION" \
+                        --repository-name "$ECR_REPOSITORY" \
+                        --image-ids imageTag="$IMAGE_TAG" \
+                        --query 'imageDetails[0].{ImageTag:imageTags[0],Digest:imageDigest,UploadedAt:imagePushedAt}' \
+                        --output table
+
+                    echo "Image successfully pushed to ECR"
+                '''
+            }
+        }
     }
 
     post {
         success {
-            echo 'CI Pipeline completed successfully!'
+            echo 'CI/CD pipeline completed successfully!'
         }
 
         failure {
-            echo 'CI Pipeline failed. Check the stage logs.'
+            echo 'Pipeline failed. Check the Console Output for errors.'
         }
 
         always {
