@@ -37,6 +37,10 @@ spec:
             - name: db-secrets
               mountPath: /etc/app-secrets
               readOnly: true
+            - name: db-init
+              mountPath: /docker-entrypoint-initdb.d/01-schema.sql
+              subPath: 01-schema.sql
+              readOnly: true
           resources:
             {{- toYaml .Values.mariadb.resources | nindent 12 }}
           startupProbe:
@@ -72,6 +76,9 @@ spec:
                 path: db_password
               - key: db-root-password
                 path: db_root_password
+        - name: db-init
+          configMap:
+            name: {{ .Release.Name }}-db-init
   volumeClaimTemplates:
     - metadata:
         name: mariadb-data
